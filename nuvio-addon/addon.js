@@ -7,10 +7,9 @@ const { createScheduleProvider } = require('./schedule');
 const { createProgramsProvider } = require('./programs');
 const { createYouTubeProvider } = require('./youtube');
 const { createDailymotionProvider } = require('./dailymotion');
-const { createRecentProvider } = require('./recent');
 const manifest = {
   logo: '/assets/arifbuti-vip.png',
-  id: 'community.arifbutitv.ifilmar', version: '1.10.0', name: 'ArifButi VIP',
+  id: 'community.arifbutitv.ifilmar', version: '1.10.1', name: 'ArifButi VIP',
   description: 'TV Live وقوائم الأفلام والمسلسلات من آي فيلم وShiaTube والكوثر، مع البحث والحلقات ومصادر التشغيل.',
   resources: ['catalog', { name: 'meta', types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'] }, { name: 'stream', types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'] }],
   types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'],
@@ -40,11 +39,8 @@ manifest.idPrefixes.push('dailymotion:');
 for (const resource of manifest.resources) if (typeof resource === 'object') resource.idPrefixes.push('dailymotion:');
 const catalogOrder = ['ifilmar-live', 'ifilmar-schedule', 'ifilmar-series', 'ifilmar-movie', 'ifilmar-programs', 'kawthar-series', 'kawthar-movie', 'kawthar-programs', 'noradrama-playlists', 'dailymotion-playlists', 'shiatube-series', 'shiatube-movie'];
 manifest.catalogs.sort((a, b) => catalogOrder.indexOf(a.id) - catalogOrder.indexOf(b.id));
-manifest.types.push('other');
-manifest.catalogs.splice(2, 0, { type: 'other', id: 'ifilmar-recent', name: 'المضاف حديثاً', extra: [{ name: 'search', isRequired: false }, { name: 'skip', isRequired: false }, { name: 'revision', isRequired: false }] });
-function createAddon(provider = createProvider(), shia = createShiaProvider(require('./data/shiatube.json')), kawthar = createKawtharProvider(), live = createLiveProvider(), schedule = createScheduleProvider(live), ifilmPrograms = createProgramsProvider('ifilm'), kawtharPrograms = createProgramsProvider('kawthar'), youtube = createYouTubeProvider(), dailymotion = createDailymotionProvider(), recent = createRecentProvider()) {
+function createAddon(provider = createProvider(), shia = createShiaProvider(require('./data/shiatube.json')), kawthar = createKawtharProvider(), live = createLiveProvider(), schedule = createScheduleProvider(live), ifilmPrograms = createProgramsProvider('ifilm'), kawtharPrograms = createProgramsProvider('kawthar'), youtube = createYouTubeProvider(), dailymotion = createDailymotionProvider()) {
   return { manifest, async get(resource, type, id, extra = {}) {
-    if (resource === 'catalog' && id === 'ifilmar-recent') return { ...await recent.catalog(type, extra), cacheMaxAge: 60 };
     if ((resource === 'catalog' && id === 'dailymotion-playlists') || id.startsWith('dailymotion:')) {
       if (resource === 'catalog') return { metas: await dailymotion.catalog(type, extra), cacheMaxAge: 120 };
       if (resource === 'meta') return { meta: (await dailymotion.detail(type, id))?.meta || null, cacheMaxAge: 120 };
@@ -76,6 +72,6 @@ function createAddon(provider = createProvider(), shia = createShiaProvider(requ
     if (resource === 'meta') return { meta: (await selected.detail(type, id))?.meta || null, cacheMaxAge: 120 };
     if (resource === 'stream') return { streams: await selected.streams(type, id), cacheMaxAge: 60 };
     throw new Error('Unknown resource');
-  }, shia, recent };
+  }, shia };
 }
 module.exports = { createAddon, manifest };
