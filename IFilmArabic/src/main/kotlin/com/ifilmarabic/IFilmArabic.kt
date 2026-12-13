@@ -18,13 +18,13 @@ data class IFilmItem(
     @JsonProperty("Episode") val episode: Int? = null,
 )
 
-class IFilmArabic : MainAPI() {
+class IFilmArabic : IFilmCatalogBridge() {
     override var mainUrl = "https://ar.ifilmtv.ir"
     override var name = "آي فيلم العربية"
     override var lang = "ar"
     override val hasMainPage = true
-    override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
-    override val mainPage = mainPageOf("Series" to "المسلسلات", "Film" to "الأفلام")
+    override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Live)
+    override val mainPage = mainPageOf(*catalogPages)
 
     private fun Element.card(): SearchResponse? {
         val path = attr("href").substringBefore('?')
@@ -40,6 +40,7 @@ class IFilmArabic : MainAPI() {
     }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
+        if (request.data != "Series" && request.data != "Film") return catalogPage(page, request)
         val doc = app.get("$mainUrl/${request.data}?order=1&page=$page").document
         val cards = doc.select("a.inner-panel[href]").mapNotNull { it.card() }.distinctBy { it.url }
         val total = Regex("Counter2\\s*=\\s*parseInt\\((\\d+)\\)").find(doc.html())
@@ -48,9 +49,9 @@ class IFilmArabic : MainAPI() {
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
-        val items = app.get("$mainUrl/Home/Search", params = mapOf("searchstring" to query))
-            .parsed<List<IFilmItem>>()
-        return items.filter { it.category == 3 || it.category == 5 }.mapNotNull { item ->
+        val items = optionalSource { app.get("$mainUrl/Home/Search", params = mapOf("searchstring" to query))
+            .parsed<List<IFilmItem>>() }.orEmpty()
+        val original = items.filter { it.category == 3 || it.category == 5 }.mapNotNull { item ->
             val title = item.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val image = item.image?.let { fixUrl(it) }
             if (item.category == 3) {
@@ -59,6 +60,7 @@ class IFilmArabic : MainAPI() {
                 newMovieSearchResponse(title, "$mainUrl/Film/Content/${item.id}", TvType.Movie) { posterUrl = image }
             }
         }.distinctBy { it.url }
+        return (original + searchCatalogs(query)).distinctBy { it.url }
     }
 
     private fun Document.meta(key: String) = selectFirst("meta[property='$key']")?.attr("content")?.takeIf { it.isNotBlank() }
@@ -105,6 +107,7 @@ class IFilmArabic : MainAPI() {
     }
 
     override suspend fun load(url: String): LoadResponse {
+        if (isCatalogRoute(url, "meta")) return loadCatalogItem(url)
         val doc = app.get(url).document
         val title = doc.meta("og:title") ?: doc.selectFirst("h1")?.text() ?: throw ErrorLoadingException("العنوان غير متاح")
         val image = doc.meta("og:image")?.let { fixUrl(it) }
@@ -129,6 +132,7 @@ class IFilmArabic : MainAPI() {
     }
 
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
+        if (isCatalogRoute(data, "stream")) return catalogLinks(data, subtitleCallback, callback)
         val uri = runCatching { java.net.URI(data) }.getOrNull() ?: return false
         val host = uri.host?.lowercase() ?: return false
         if (!(host == "ifilmtv.ir" || host.endsWith(".ifilmtv.ir") || host == "preview.presstv.co.uk")) return false

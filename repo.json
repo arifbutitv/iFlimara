@@ -1,6 +1,6 @@
 {
   "name": "iFlimara | آي فيلم العربية",
-  "description": "أفلام ومسلسلات موقع آي فيلم العربي الرسمي",
+  "description": "آي فيلم والكوثر وشيعة تيوب ويوتيوب وDailymotion، مع البرامج والبث المباشر وجدول البث",
   "manifestVersion": 1,
   "pluginLists": ["https://raw.githubusercontent.com/arifbutitv/iFlimara/builds/plugins.json"]
 }

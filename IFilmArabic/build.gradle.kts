@@ -1,10 +1,10 @@
-version = 2
+version = 3
 
 cloudstream {
-    description = "أفلام ومسلسلات قناة آي فيلم العربية من موقعها الرسمي"
+    description = "آي فيلم والكوثر وشيعة تيوب ويوتيوب وDailymotion، مع البث المباشر وجدول البث والبرامج"
     authors = listOf("arifbutitv")
     language = "ar"
     status = 1
-    tvTypes = listOf("Movie", "TvSeries")
-    iconUrl = "https://ar.ifilmtv.ir/img/i.png"
+    tvTypes = listOf("Movie", "TvSeries", "Live")
+    iconUrl = "https://raw.githubusercontent.com/arifbutitv/iFlimara/main/nuvio-addon/assets/arifbuti-vip.png"
 }
