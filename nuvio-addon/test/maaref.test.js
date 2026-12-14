@@ -63,6 +63,9 @@ test('Maaref resolves only indexed episodes and player embeds, without proxying 
   await p.streams('series', 'maaref:series:2759:1:1'); assert.equal(pages, 1);
   assert.deepEqual(playback('<a href="https://www.youtube.com/@almaarefch">YouTube</a><iframe src="https://evil.test/video.mp4"></iframe>'), []);
   assert.equal(playback('<video><source src="https://almaaref.ch/test.mp4"></video>')[0].url, 'https://almaaref.ch/test.mp4');
+  const mixed = playback('<div class="premium-video-box-video-container" data-src="https://www.youtube.com/embed/NeQTme9H_ZM"></div><video src="https://almaareftv.net/Video/Series/episode.mp4"></video>');
+  assert.equal(mixed[0].url, 'https://almaareftv.net/Video/Series/episode.mp4');
+  assert.deepEqual(playback('<video src="https://almaareftv.net.evil.test/video.mp4"></video>'), []);
 });
 test('Maaref protocol routes preserve series and episode identities', async () => {
   const { createAddon } = require('../addon');

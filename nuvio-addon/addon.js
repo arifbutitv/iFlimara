@@ -10,7 +10,7 @@ const { createDailymotionProvider } = require('./dailymotion');
 const { createMaarefProvider } = require('./maaref');
 const manifest = {
   logo: '/assets/ifilm-nuvio.png',
-  id: 'community.arifbutitv.ifilmar', version: '1.11.0', name: 'iFilm Nuvio',
+  id: 'community.arifbutitv.ifilmar', version: '1.11.1', name: 'iFilm Nuvio',
   description: 'TV Live وقوائم الأفلام والمسلسلات من آي فيلم وShiaTube والكوثر، مع البحث والحلقات ومصادر التشغيل.',
   resources: ['catalog', { name: 'meta', types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'] }, { name: 'stream', types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'] }],
   types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'],

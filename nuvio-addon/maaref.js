@@ -70,12 +70,12 @@ function playback(html) {
       if (['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'].includes(u.hostname)) {
         const id = /^\/embed\/([A-Za-z0-9_-]{11})$/.exec(u.pathname)?.[1];
         if (id) urls.set(id, { name: 'المعارف — YouTube', title: 'فتح الحلقة في YouTube', externalUrl: `https://www.youtube.com/watch?v=${id}` });
-      } else if ((u.hostname === 'almaaref.ch' || u.hostname.endsWith('.almaaref.ch') || u.hostname.endsWith('.zeuscdn724.com')) && /\.(mp4|m3u8|mpd)$/i.test(u.pathname)) {
+      } else if ((['almaaref.ch', 'almaareftv.net', 'www.almaareftv.net'].includes(u.hostname) || u.hostname.endsWith('.almaaref.ch') || u.hostname.endsWith('.zeuscdn724.com')) && /\.(mp4|m3u8|mpd)$/i.test(u.pathname)) {
         urls.set(u.href, { name: 'المعارف', title: 'تشغيل مباشر', url: u.href });
       }
     } catch { /* An unrelated or malformed player must not become a stream. */ }
   });
-  return [...urls.values()].flatMap(stream => {
+  return [...urls.values()].sort((a, b) => Number(Boolean(b.url)) - Number(Boolean(a.url))).flatMap(stream => {
     if (!stream.externalUrl) return [stream];
     const id = new URL(stream.externalUrl).searchParams.get('v');
     return [stream, { name: 'المعارف — TizenTubeCobalt', title: 'فتح الحلقة في TizenTubeCobalt', externalUrl: `/open/tizentube/${id}` }];
