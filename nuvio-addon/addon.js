@@ -7,9 +7,10 @@ const { createScheduleProvider } = require('./schedule');
 const { createProgramsProvider } = require('./programs');
 const { createYouTubeProvider } = require('./youtube');
 const { createDailymotionProvider } = require('./dailymotion');
+const { createMaarefProvider } = require('./maaref');
 const manifest = {
-  logo: '/assets/arifbuti-vip.png',
-  id: 'community.arifbutitv.ifilmar', version: '1.10.1', name: 'ArifButi VIP',
+  logo: '/assets/ifilm-nuvio.png',
+  id: 'community.arifbutitv.ifilmar', version: '1.11.0', name: 'iFilm Nuvio',
   description: 'TV Live وقوائم الأفلام والمسلسلات من آي فيلم وShiaTube والكوثر، مع البحث والحلقات ومصادر التشغيل.',
   resources: ['catalog', { name: 'meta', types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'] }, { name: 'stream', types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'] }],
   types: ['movie', 'series'], idPrefixes: ['ifilmar:', 'shiatube:', 'kawthar:'],
@@ -37,10 +38,18 @@ for (const resource of manifest.resources) if (typeof resource === 'object') res
 manifest.catalogs.push({ type: 'series', id: 'dailymotion-playlists', name: 'Dailymotion', extra: [{ name: 'search', isRequired: false }, { name: 'skip', isRequired: false }] });
 manifest.idPrefixes.push('dailymotion:');
 for (const resource of manifest.resources) if (typeof resource === 'object') resource.idPrefixes.push('dailymotion:');
-const catalogOrder = ['ifilmar-live', 'ifilmar-schedule', 'ifilmar-series', 'ifilmar-movie', 'ifilmar-programs', 'kawthar-series', 'kawthar-movie', 'kawthar-programs', 'noradrama-playlists', 'dailymotion-playlists', 'shiatube-series', 'shiatube-movie'];
+manifest.catalogs.push({ type: 'series', id: 'maaref-series', name: 'مسلسلات المعارف', extra: [{ name: 'search', isRequired: false }, { name: 'skip', isRequired: false }] });
+manifest.idPrefixes.push('maaref:');
+for (const resource of manifest.resources) if (typeof resource === 'object') resource.idPrefixes.push('maaref:');
+const catalogOrder = ['ifilmar-live', 'ifilmar-schedule', 'ifilmar-series', 'ifilmar-movie', 'ifilmar-programs', 'kawthar-series', 'kawthar-movie', 'kawthar-programs', 'maaref-series', 'noradrama-playlists', 'dailymotion-playlists', 'shiatube-series', 'shiatube-movie'];
 manifest.catalogs.sort((a, b) => catalogOrder.indexOf(a.id) - catalogOrder.indexOf(b.id));
-function createAddon(provider = createProvider(), shia = createShiaProvider(require('./data/shiatube.json')), kawthar = createKawtharProvider(), live = createLiveProvider(), schedule = createScheduleProvider(live), ifilmPrograms = createProgramsProvider('ifilm'), kawtharPrograms = createProgramsProvider('kawthar'), youtube = createYouTubeProvider(), dailymotion = createDailymotionProvider()) {
+function createAddon(provider = createProvider(), shia = createShiaProvider(require('./data/shiatube.json')), kawthar = createKawtharProvider(), live = createLiveProvider(), schedule = createScheduleProvider(live), ifilmPrograms = createProgramsProvider('ifilm'), kawtharPrograms = createProgramsProvider('kawthar'), youtube = createYouTubeProvider(), dailymotion = createDailymotionProvider(), maaref = createMaarefProvider()) {
   return { manifest, async get(resource, type, id, extra = {}) {
+    if ((resource === 'catalog' && id === 'maaref-series') || id.startsWith('maaref:')) {
+      if (resource === 'catalog') return { metas: await maaref.catalog(type, extra), cacheMaxAge: 120 };
+      if (resource === 'meta') return { meta: (await maaref.detail(type, id))?.meta || null, cacheMaxAge: 120 };
+      if (resource === 'stream') return { streams: await maaref.streams(type, id), cacheMaxAge: 60 };
+    }
     if ((resource === 'catalog' && id === 'dailymotion-playlists') || id.startsWith('dailymotion:')) {
       if (resource === 'catalog') return { metas: await dailymotion.catalog(type, extra), cacheMaxAge: 120 };
       if (resource === 'meta') return { meta: (await dailymotion.detail(type, id))?.meta || null, cacheMaxAge: 120 };

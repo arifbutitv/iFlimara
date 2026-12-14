@@ -14,7 +14,7 @@ app.use((req, res, next) => {
   if (req.url.length > 3000) return res.status(414).json({ error: 'Request too long' });
   next();
 });
-app.get('/', (_req, res) => res.type('html').send('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ArifButi VIP — Nuvio</title><body style="font:20px system-ui;max-width:700px;margin:60px auto;padding:24px"><h1>ArifButi VIP</h1><p>إضافة Nuvio للأفلام والمسلسلات والبحث.</p><p>انسخ رابط <a href="manifest.json">manifest.json</a> من هذا الخادم والصقه في Nuvio ← الإعدادات ← الإضافات ← إضافة Addon.</p><p>المحتوى المتاح يعتمد على الموقع الرسمي؛ بعض الأفلام تحتوي إعلاناً فقط.</p></body></html>'));
+app.get('/', (_req, res) => res.type('html').send('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>iFilm Nuvio — Nuvio</title><body style="font:20px system-ui;max-width:700px;margin:60px auto;padding:24px"><img src="/assets/ifilm-nuvio.png" width="160" height="160" alt="iFilm Nuvio" style="object-fit:contain"><h1>iFilm Nuvio</h1><p>إضافة Nuvio للأفلام والمسلسلات والبحث.</p><p>انسخ رابط <a href="manifest.json">manifest.json</a> من هذا الخادم والصقه في Nuvio ← الإعدادات ← الإضافات ← إضافة Addon.</p><p>المحتوى المتاح يعتمد على الموقع الرسمي؛ بعض الأفلام تحتوي إعلاناً فقط.</p></body></html>'));
 app.get('/health', (_req, res) => res.json({ status: 'ok', content: addon.shia.contentState() }));
 // Send previously cached playback links to the original watch page.
 app.get(/^\/shiatube\/play\/([A-Za-z0-9]{10,40})\.mp4$/, (req, res) => {
@@ -27,9 +27,9 @@ app.get('/manifest.json', (req, res) => {
   res.json({ ...addon.manifest, logo: new URL(addon.manifest.logo, `${scheme}://${req.get('host')}`).href });
 });
 // Android browsers need a user click to launch a package-specific intent.
-app.get(/^\/open\/tizentube\/([A-Za-z0-9_-]{11})\/([A-Za-z0-9_-]{10,80})$/, (req, res) => {
+app.get(/^\/open\/tizentube\/([A-Za-z0-9_-]{11})(?:\/([A-Za-z0-9_-]{10,80}))?$/, (req, res) => {
   const [video, playlist] = [req.params[0], req.params[1]];
-  const watch = `www.youtube.com/watch?v=${video}&amp;list=${playlist}`;
+  const watch = `www.youtube.com/watch?v=${video}${playlist ? `&amp;list=${playlist}` : ''}`;
   const intent = `intent://${watch}#Intent;scheme=https;package=io.gh.reisxd.tizentube.cobalt;end`;
   res.type('html').send(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>فتح في TizenTubeCobalt</title><style>body{font:24px system-ui;background:#151320;color:#fff;padding:2rem}a{display:block;width:fit-content;margin:1rem 0;padding:.75rem 1rem;border-radius:.5rem;background:#eee;color:#151320}a:focus{outline:4px solid #be94ff}</style><h1>مشاهدة الفيديو</h1><a href="${intent}" autofocus>فتح في TizenTubeCobalt</a><a href="https://${watch}">فتح في YouTube</a></html>`);
 });

@@ -85,13 +85,14 @@ test('HTTP manifest supports CORS, health and rejects unknown paths', async () =
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('access-control-allow-origin'), '*');
     const manifest = await response.json();
-    assert.equal(manifest.logo, `${origin}/assets/arifbuti-vip.png`);
+    assert.equal(manifest.logo, `${origin}/assets/ifilm-nuvio.png`);
     const logo = await fetch(manifest.logo);
     assert.equal(logo.status, 200);
     assert.match(logo.headers.get('content-type'), /image\/png/);
-    assert.equal(manifest.catalogs.length, 12);
-    assert.deepEqual(manifest.catalogs.map(c => c.id), ['ifilmar-live', 'ifilmar-schedule', 'ifilmar-series', 'ifilmar-movie', 'ifilmar-programs', 'kawthar-series', 'kawthar-movie', 'kawthar-programs', 'noradrama-playlists', 'dailymotion-playlists', 'shiatube-series', 'shiatube-movie']);
-    assert.equal(manifest.catalogs[8].name, 'يوتيوب نورا دراما');
+    assert.equal(manifest.catalogs.length, 13);
+    assert.deepEqual(manifest.catalogs.map(c => c.id), ['ifilmar-live', 'ifilmar-schedule', 'ifilmar-series', 'ifilmar-movie', 'ifilmar-programs', 'kawthar-series', 'kawthar-movie', 'kawthar-programs', 'maaref-series', 'noradrama-playlists', 'dailymotion-playlists', 'shiatube-series', 'shiatube-movie']);
+    assert.equal(manifest.catalogs[8].name, 'مسلسلات المعارف');
+    assert.equal(manifest.catalogs[9].name, 'يوتيوب نورا دراما');
     for (const source of ['ifilmar', 'kawthar']) assert.equal(manifest.catalogs.findIndex(c => c.id === `${source}-programs`), manifest.catalogs.findIndex(c => c.id === `${source}-movie`) + 1);
     assert.equal(manifest.catalogs[1].name, 'جدول البث iFilm');
     assert.equal(manifest.catalogs[0].name, 'TV Live');
@@ -108,7 +109,10 @@ test('HTTP manifest supports CORS, health and rejects unknown paths', async () =
       assert.equal(png.readUInt32BE(16), 512);
       assert.equal(png.readUInt32BE(20), 512);
     }
-    assert.equal(manifest.name, 'ArifButi VIP');
+    assert.equal(manifest.name, 'iFilm Nuvio');
+    const externalPlayer = await fetch(`${origin}/open/tizentube/NeQTme9H_ZM`).then(r => r.text());
+    assert.ok(externalPlayer.includes('package=io.gh.reisxd.tizentube.cobalt'));
+    assert.ok(externalPlayer.includes('watch?v=NeQTme9H_ZM#Intent'));
     assert.ok(manifest.catalogs.every(x => x.extra.some(e => e.name === 'search')));
     assert.equal((await fetch(`${origin}/health`).then(r => r.json())).status, 'ok');
     assert.equal((await fetch(`${origin}/not-an-endpoint`)).status, 404);
