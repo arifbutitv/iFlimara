@@ -1,0 +1,24 @@
+[
+    {
+        "iconUrl": "https://raw.githubusercontent.com/arifbutitv/iFlimara/main/nuvio-addon/assets/arifbuti-vip.png",
+        "fileHash": "sha256-9231ce36e2ab6956968a93568c24224e3c1f1e75f98a1434b843a8b4a4a7764c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/arifbutitv/iFlimara",
+        "fileSize": 41248,
+        "status": 1,
+        "language": "ar",
+        "authors": [
+            "arifbutitv"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Live"
+        ],
+        "version": 3,
+        "internalName": "IFilmArabic",
+        "description": "\u0622\u064a \u0641\u064a\u0644\u0645 \u0648\u0627\u0644\u0643\u0648\u062b\u0631 \u0648\u0634\u064a\u0639\u0629 \u062a\u064a\u0648\u0628 \u0648\u064a\u0648\u062a\u064a\u0648\u0628 \u0648Dailymotion\u060c \u0645\u0639 \u0627\u0644\u0628\u062b \u0627\u0644\u0645\u0628\u0627\u0634\u0631 \u0648\u062c\u062f\u0648\u0644 \u0627\u0644\u0628\u062b \u0648\u0627\u0644\u0628\u0631\u0627\u0645\u062c",
+        "url": "https://raw.githubusercontent.com/arifbutitv/iFlimara/builds/IFilmArabic.cs3",
+        "name": "IFilmArabic"
+    }
+]
